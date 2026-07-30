@@ -2,9 +2,10 @@ Hello Git
 How are you?
 
 Learning Git
-one more line
-one more line
 
 Main Branch Change
 feature branch change
+
+git diff is awesome
+learning git stash
 
