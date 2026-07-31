@@ -9,4 +9,5 @@ feature branch change
 git diff is awesome
 learning git stash
 
-learing git reset
+learning git reset
+learning git rebase
