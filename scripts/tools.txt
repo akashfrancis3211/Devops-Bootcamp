@@ -1,0 +1,13 @@
+docker
+git
+ansible
+terraform
+jenkins
+chef
+kubectl
+
+
+
+
+
+
