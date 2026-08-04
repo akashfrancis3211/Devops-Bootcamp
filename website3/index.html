@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playable Chess Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #2f3542;
+            color: #ffffff;
+            margin: 0;
+            height: 100vh;
+        }
+        h1 {
+            margin-bottom: 5px;
+        }
+        #status {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: #f1f2f6;
+        }
+        #chessboard {
+            display: grid;
+            grid-template-columns: repeat(8, 60px);
+            grid-template-rows: repeat(8, 60px);
+            border: 4px solid #1e222b;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+        .square {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.2s;
+        }
+        .white-square {
+            background-color: #eeeed2;
+        }
+        .black-square {
+            background-color: #769656;
+        }
+        .selected {
+            background-color: #baca44 !important;
+        }
+        .valid-move {
+            position: relative;
+        }
+        .valid-move::after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Chess</h1>
+    <div id="status">White's Turn</div>
+    <div id="chessboard"></div>
+
+    <script>
+        // Unicode representations for Chess pieces
+        const pieces = {
+            'r': '♜', 'n': '♞', 'b': '♝', 'q': '♛', 'k': '♚', 'p': '♟',
+            'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔', 'P': '♙',
+            '': ''
+        };
+
+        // Initial standard board setup (lowercase = black, uppercase = white)
+        let boardState = [
+            ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'],
+            ['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p'],
+            ['',  '',  '',  '',  '',  '',  '',  ''],
+            ['',  '',  '',  '',  '',  '',  '',  ''],
+            ['',  '',  '',  '',  '',  '',  '',  ''],
+            ['',  '',  '',  '',  '',  '',  '',  ''],
+            ['P', 'P', 'P', 'P', 'P', 'P', 'P', 'P'],
+            ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R']
+        ];
+
+        let turn = 'W'; // 'W' for White, 'B' for Black
+        let selectedSquare = null;
+        const boardElement = document.getElementById('chessboard');
+        const statusElement = document.getElementById('status');
+
+        // Render board structure and pieces
+        function createBoard() {
+            boardElement.innerHTML = '';
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const square = document.createElement('div');
+                    square.classList.add('square');
+                    
+                    // Alternating background colors
+                    if ((r + c) % 2 === 0) {
+                        square.classList.add('white-square');
+                    } else {
+                        square.classList.add('black-square');
+                    }
+                    
+                    square.dataset.row = r;
+                    square.dataset.col = c;
+                    
+                    // Insert piece icon
+                    const piece = boardState[r][c];
+                    square.innerHTML = pieces[piece];
+                    
+                    // Apply visual cues for selections
+                    if (selectedSquare && selectedSquare.row === r && selectedSquare.col === c) {
+                        square.classList.add('selected');
+                    }
+
+                    square.addEventListener('click', () => handleSquareClick(r, c));
+                    boardElement.appendChild(square);
+                }
+            }
+        }
+
+        function handleSquareClick(r, c) {
+            const piece = boardState[r][c];
+            const isWhitePiece = piece !== '' && piece === piece.toUpperCase();
+            const isBlackPiece = piece !== '' && piece === piece.toLowerCase();
+
+            // If a piece is already selected, try to move it
+            if (selectedSquare) {
+                if (selectedSquare.row === r && selectedSquare.col === c) {
+                    // Clicking the same square cancels selection
+                    selectedSquare = null;
+                } else {
+                    // Basic rule filtering: prevent capturing your own piece
+                    const targetPiece = boardState[r][c];
+                    const isTargetOwnPiece = targetPiece !== '' && 
+                        ((turn === 'W' && targetPiece === targetPiece.toUpperCase()) || 
+                         (turn === 'B' && targetPiece === targetPiece.toLowerCase()));
+
+                    if (!isTargetOwnPiece) {
+                        // Execute move
+                        boardState[r][c] = boardState[selectedSquare.row][selectedSquare.col];
+                        boardState[selectedSquare.row][selectedSquare.col] = '';
+                        
+                        // Switch turn
+                        turn = turn === 'W' ? 'B' : 'W';
+                        statusElement.innerText = turn === 'W' ? "White's Turn" : "Black's Turn";
+                        selectedSquare = null;
+                    } else {
+                        // Switch selection to the newly clicked allied piece
+                        selectedSquare = { row: r, col: c };
+                    }
+                }
+                createBoard();
+                return;
+            }
+
+            // Initial selection phase
+            if ((turn === 'W' && isWhitePiece) || (turn === 'B' && isBlackPiece)) {
+                selectedSquare = { row: r, col: c };
+                createBoard();
+            }
+        }
+
+        // Initialize game
+        createBoard();
+    </script>
+</body>
+</html>

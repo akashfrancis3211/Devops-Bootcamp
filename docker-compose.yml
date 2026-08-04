@@ -1,0 +1,38 @@
+services:
+
+  site1:
+
+    image: nginx
+
+    container_name: compose-nginx
+
+    ports:
+      - "9090:80"
+
+    volumes:
+      - ./website:/usr/share/nginx/html
+
+  site2:
+
+    image: nginx
+
+    container_name: compose-nginx2
+
+    ports:
+      - "9092:80"
+
+    volumes:
+      - ./website2:/usr/share/nginx/html
+
+  site3:
+
+    image: nginx
+
+    container_name: compose-nginx3
+
+    ports:
+      - "9093:80"
+
+    volumes:
+      - ./website3:/usr/share/nginx/html
+

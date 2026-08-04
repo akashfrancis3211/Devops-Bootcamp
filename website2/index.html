@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Functional To-Do List</title>
+    <style>
+        /* Base styles and centering */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        /* Todo Container */
+        .todo-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 400px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #333;
+            text-align: center;
+        }
+
+        /* Input area alignment */
+        .input-section {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .input-section input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px 0 0 6px;
+            outline: none;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .input-section input:focus {
+            border-color: #2ecc71;
+        }
+
+        .input-section button {
+            padding: 12px 20px;
+            border: none;
+            background-color: #2ecc71;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 0 6px 6px 0;
+            transition: background 0.3s;
+        }
+
+        .input-section button:hover {
+            background-color: #27ae60;
+        }
+
+        /* Task List styling */
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f9f9f9;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+        }
+
+        li:hover {
+            background: #f1f1f1;
+        }
+
+        /* Checked / completed state */
+        li.checked .task-text {
+            text-decoration: line-through;
+            color: #aaa;
+        }
+
+        /* Delete button styling */
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="todo-container">
+        <h2>My To-Do List</h2>
+        
+        <div class="input-section">
+            <input type="text" id="taskInput" placeholder="Add a new task..." autocomplete="off">
+            <button onclick="addTask()">Add</button>
+        </div>
+
+        <ul id="taskList">
+            <!-- New tasks will append here dynamically -->
+        </ul>
+    </div>
+
+    <script>
+        const taskInput = document.getElementById("taskInput");
+        const taskList = document.getElementById("taskList");
+
+        // Add task logic
+        function addTask() {
+            const taskText = taskInput.value.trim();
+            
+            if (taskText === "") {
+                alert("Please enter a valid task.");
+                return;
+            }
+
+            // Create list item element
+            const li = document.createElement("li");
+            
+            // Create text container span
+            const textSpan = document.createElement("span");
+            textSpan.className = "task-text";
+            textSpan.innerText = taskText;
+            li.appendChild(textSpan);
+
+            // Toggle completion on click
+            li.addEventListener("click", function() {
+                li.classList.toggle("checked");
+            });
+
+            // Create delete button
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "delete-btn";
+            deleteBtn.innerText = "Delete";
+            
+            // Delete logic
+            deleteBtn.addEventListener("click", function(e) {
+                e.stopPropagation(); // Prevents triggering the complete toggle
+                li.remove();
+            });
+
+            li.appendChild(deleteBtn);
+            taskList.appendChild(li);
+
+            // Clear input box
+            taskInput.value = "";
+        }
+
+        // Support pressing Enter key to submit task
+        taskInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                addTask();
+            }
+        });
+    </script>
+
+</body>
+</html>
